@@ -83,6 +83,7 @@ main{padding-bottom:90px}
  <div id="list"></div><button class="btn l" id="copy">نسخ القائمة</button></section>
 </main>
 <main id="v2" hidden>
+ <label class="f" id="cdw" hidden>كود الأرقام <small>الصق الرابط أو الكود هنا وتتعبّى كلها</small><input id="code" autocomplete="off" autocapitalize="off" style="font-size:17px"></label>
  <h2>سعر الصرف</h2>
  <div class="g"><label class="f">الدولار <small>كم يوان</small><input id="rmb" inputmode="decimal" autocomplete="off"></label>
  <label class="f">الدولار <small>السوق، كم دينار</small><input id="usd" inputmode="decimal" autocomplete="off"></label></div>
@@ -128,7 +129,7 @@ const draw=()=>{const r=R(),c=calc(D.cur,r),ok=c&&c.full;
  $('msg').textContent=m;$('msg').hidden=!m;
  $('bd').hidden=!ok;if(ok)$('br').innerHTML=[['سعر القطعة '+G(N(D.cur.p))+' يوان = '+c.d.toFixed(3)+' دولار',c.base],['الجمرك '+G(r.cus)+'٪ على دولار '+G(r.cusd),c.cus],['المكتب '+G(r.off)+'٪ على دولار '+G(r.usd),c.off],['حصة القطعة من مصاريف الحاوية',c.fr],['كلفة القطعة',c.one]].map(x=>`<div class="row"><span>${x[0]}</span><b>${F(x[1])}</b></div>`).join('');
  $('shr').innerHTML=r.ship?`<div class="row"><span>الشحن ${G(+r.sd.toFixed(2))} دولار</span><b>${F(r.ship)}</b></div><div class="row"><span>جمرك الشحن ${G(r.cus)}٪ على دولار ${G(r.cusd)}</span><b>${F(r.sc)}</b></div>`:'';for(const b of $('su').children){b.classList.toggle('on',b.dataset.u===D.set.su);b.setAttribute('aria-pressed',b.dataset.u===D.set.su);}
- $('rm').textContent=r.m?F(r.m):'—';$('sum').textContent=F(r.sum);
+ $('cdw').hidden=!miss();$('rm').textContent=r.m?F(r.m):'—';$('sum').textContent=F(r.sum);
  $('un').textContent=rates?'يعني اليوان الواحد = '+F(r.usd/r.rmb)+' دينار'+(N(D.set.usd)>20000?' (حسبت الرقم على 100 دولار)':''):'';
  for(const k of need)$(k).classList.toggle('need',blank(k));
  $('save').textContent=D.ed?'احفظ التعديل':'احفظ المادة';list(r);};
@@ -157,7 +158,14 @@ $('list').onclick=e=>{const d=e.target.dataset;if(d.e){const i=D.items.find(x=>x
  if(d.d){const k=D.items.findIndex(x=>x.id==d.d),x=D.items.splice(k,1)[0];if(D.ed===x.id)D.ed=null;keep();draw();toast('انحذفت المادة','تراجع',()=>{D.items.splice(k,0,x);keep();draw();});}};
 $('copy').onclick=async()=>{const r=R(),t=D.items.map((i,k)=>{const c=calc(i,r);return name(i,k+1)+'\n'+G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة · '+G(N(i.v))+' CBM\nالقطعة '+(c?F(c.one):'—')+' · الدرزن '+(c?F(c.one*12):'—')+' · الكارتون '+(c?F(c.one*c.q):'—')+' دينار';}).join('\n\n');
  try{await navigator.clipboard.writeText(t);toast('انتسخت القائمة، الصقها بالواتساب أو الملاحظات');}catch(e){toast('ما انتسخت، جرّب مرة ثانية');}};
-fill();exs();draw();
+// أرقام جاهزة تجي ويا الرابط بعد علامة #، وما تروح لأي سيرفر
+const load=t=>{const m=/(?:^|n=)((?:[\d.]+_){6}[iur][\d.]+(?:_[\d.]+){3})\s*$/.exec(String(t).trim());if(!m||D.set.code===m[1])return false;
+ const a=m[1].split('_'),c=x=>G(N(x)),s=D.set;[s.rmb,s.usd,s.cusd,s.cus,s.off,s.cont]=a;s.su={i:'iqd',u:'usd',r:'rmb'}[a[6][0]];s.ship=c(a[6].slice(1));
+ s.exp=[['التخليص الجمركي',c(a[7])],['النقل داخل العراق',c(a[8])],['عمال التفريغ',c(a[9])]];s.code=m[1];
+ for(const k of['rmb','usd','cus','off','cusd','cont','ship'])$(k).value=s[k];exs();keep();draw();toast('تعبّت الأسعار والمصاريف');return true;};
+$('code').oninput=e=>{if(load(e.target.value))e.target.value='';};
+addEventListener('hashchange',()=>load(location.hash));
+fill();exs();draw();load(location.hash);
 try{if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 }
 </script>

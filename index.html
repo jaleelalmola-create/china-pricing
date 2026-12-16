@@ -68,6 +68,9 @@ h2{font-size:20px;margin:30px 0 4px}
 .m{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.m .im{height:150px;border:0;padding:0;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:14px}.m .im img{width:112px;height:150px;object-fit:contain}
 .m h3{font-size:17px;margin:0;overflow-wrap:anywhere}.m .sh{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 9px;font-weight:700;font-size:14.5px;margin:3px 0;overflow-wrap:anywhere}.m p{margin:2px 0;font-size:15px;color:var(--mut)}.m p b{color:var(--ink)}.m .c{color:var(--redt);font-size:19px}
 .m .a{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.m .a button{height:44px;border:0;border-radius:8px;background:var(--soft);font-weight:700}
+.days{display:flex;gap:6px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}.days button{flex:none;height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:none;font-weight:700;font-size:15px}.days .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}.two2 .btn{margin-top:10px;font-size:16px}.btn.r{background:var(--red);color:#fff}.btn:disabled{opacity:.55}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--red);margin:0}
 #zoom{position:fixed;inset:0;background:#000;z-index:20;border:0;padding:0;width:100%;display:grid;place-items:center}#zoom img{max-width:100%;max-height:100dvh}
 .it{padding:12px 0;border-bottom:1px solid var(--line)}
 .it .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.it .t b{overflow-wrap:anywhere}.it .t strong{font-size:21px;color:var(--redt);white-space:nowrap}
@@ -101,7 +104,10 @@ main{padding-bottom:90px}
 </main>
 <main id="vm" hidden>
  <label class="f" id="sw"><small>بحث بالاسم أو رقم المحل</small><input id="s" autocomplete="off" style="height:48px;font-size:17px"></label>
- <div id="list"></div><button class="btn l" id="copy">نسخ القائمة</button>
+ <div id="sb"><div class="days" id="days" role="group" aria-label="يوم الشراء"></div>
+ <div class="two2"><button class="btn r" id="pdf">ملف PDF</button><button class="btn l" id="copy">نسخ القائمة</button></div>
+ <label class="ck"><input type="checkbox" id="wc">اكتب كلفتي بالدينار بالملف</label></div>
+ <div id="list"></div>
  <p class="no" id="ln">السعر والكلفة تنحسب بالأسعار والمصاريف الحالية. إذا غيّرتها تتغير كلها.</p>
 </main>
 <main id="v2" hidden>
@@ -134,8 +140,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const def={rmb:'',usd:'',cus:'',off:'',cusd:'',cont:'68',ship:'',su:'usd',eg:0,exp:[['التخليص الجمركي',''],['النقل داخل العراق',''],['عمال التفريغ','']]};
 let D={set:def,cur:{},items:[],ed:null};
 try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.set){D=Object.assign(D,x,{set:Object.assign({},def,x.set)});}}catch(e){}
-let warned=false;
-const keep=()=>{try{localStorage.setItem(K,JSON.stringify(D));}catch(e){if(!warned){warned=true;toast('التلفون ما يحفظ هنا. انسخ القائمة قبل ما تسد');}}};
+let warned=false,sig='',file=null;
+const keep=()=>{const g=JSON.stringify([D.items,D.set]);if(g!==sig){sig=g;file=null;}try{localStorage.setItem(K,JSON.stringify(D));}catch(e){if(!warned){warned=true;toast('التلفون ما يحفظ هنا. انسخ القائمة قبل ما تسد');}}};
 // يقبل الأرقام العربية، والفارزة للآلاف أو للكسر
 const N=t=>{let s=String(t??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.').replace(/[\s‎‏]/g,'');
  s=/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)?s.replace(/,/g,''):s.replace(',','.');return /^\d*\.?\d*$/.test(s)&&/\d/.test(s)?+s:0;};
@@ -171,10 +177,39 @@ $('rot').onclick=()=>pend&&take(pend.f,true);
 const add=(r,c)=>{const i=D.cur,n=N(i.n);$('at').textContent=D.ed?'تعديل المادة':'تثبيت المادة';$('save').textContent=D.ed?'احفظ التعديل':'أضف للمواد';
  $('as').textContent=c?G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة بالكارتون · '+G(N(i.v))+' متر':'';
  $('al').textContent=n&&c?F(n*c.q)+' قطعة · '+cbm(n*N(i.v))+' متر · '+G(n*c.q*N(i.p))+' يوان':'المجموع';$('av').textContent=n&&c?F(c.one*c.q*n)+' دينار':'—';};
-const list=r=>{const m=D.items.length;$('tabs').children[1].textContent=m?'المواد ('+m+')':'المواد';$('sw').hidden=m<5;$('copy').hidden=$('ln').hidden=!m;const s=$('s').value.trim().toLowerCase();
- let tc=0,tn=0,ty=0,tv=0;for(const i of D.items){const c=calc(i,r),n=N(i.n);tn+=n;ty+=n*N(i.q)*N(i.p);tv+=n*N(i.v);if(c)tc+=c.one*c.q*n;}
- $('tc').textContent=F(tc);$('tn').textContent=F(tn);$('ty').textContent=F(ty);const ct=N(D.set.cont);$('tv').textContent='الحجم '+cbm(tv)+' متر'+(ct?' من '+G(ct):'')+(ct&&tv>ct?'، أكثر من الحاوية':'');
- $('list').innerHTML=!m?'<p class="no" style="margin-top:24px">بعد ما ثبّتت مادة. سعّر المادة واضغط "تثبيت المادة".</p>':D.items.map((i,k)=>({i,n:k+1})).reverse().filter(x=>!s||(name(x.i,x.n)+' '+(x.i.sh||'')).toLowerCase().includes(s)).map(({i,n})=>{const c=calc(i,r),k=N(i.n);
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day=i=>i.dy||dk(new Date(i.id)),dl=k=>k.split('-').reverse().map(Number).join('/');
+const sel=()=>D.items.map((i,k)=>({i,n:k+1})).filter(x=>!D.day||day(x.i)===D.day);
+const days=()=>{const ks=[...new Set(D.items.map(day))].sort().reverse(),y=new Date();y.setDate(y.getDate()-1);if(D.day&&!ks.includes(D.day))D.day='';
+ $('days').innerHTML=['',...ks].map(k=>`<button data-k="${k}" class="${k===(D.day||'')?'on':''}" aria-pressed="${k===(D.day||'')}">${!k?'كل الأيام':k===dk(new Date())?'اليوم':k===dk(y)?'أمس':dl(k)} (${k?D.items.filter(i=>day(i)===k).length:D.items.length})</button>`).join('');
+ $('pdf').textContent=file?'شارك الملف':'ملف PDF';$('wc').checked=!D.nc;};
+// ملف PDF: كل صفحة تنرسم صورة حتى تطلع العربية صحيحة، وبدون إنترنت
+const mkpdf=(js,w,h)=>{const e=new TextEncoder(),out=[],off=[];let len=0;const p=x=>{const b=typeof x==='string'?e.encode(x):x;out.push(b);len+=b.length;},o=(n,f)=>{off[n]=len;p(n+' 0 obj\n');f();p('\nendobj\n');};
+ p('%PDF-1.4\n');o(1,()=>p('<</Type/Catalog/Pages 2 0 R>>'));o(2,()=>p('<</Type/Pages/Count '+js.length+'/Kids['+js.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+ js.forEach((j,i)=>{const n=3+i*3,c='q 595 0 0 842 0 0 cm /I Do Q';o(n,()=>p('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>'));
+ o(n+1,()=>p('<</Length '+c.length+'>>stream\n'+c+'\nendstream'));o(n+2,()=>{p('<</Type/XObject/Subtype/Image/Width '+w+'/Height '+h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>stream\n');p(j);p('\nendstream');});});
+ const x=len,m=off.length;p('xref\n0 '+m+'\n0000000000 65535 f \n');for(let i=1;i<m;i++)p(String(off[i]).padStart(10,'0')+' 00000 n \n');p('trailer<</Size '+m+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(out,{type:'application/pdf'});};
+const build=async()=>{const W=1240,H=1754,M=64,r=R(),A=sel(),wc=!D.nc,per=4,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),js=[],pages=Math.ceil(A.length/per);
+ const txt=(t,X,Y,z,w=600,col='#141414',al='right',max)=>{x.font=w+' '+z+'px -apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif';x.fillStyle=col;x.textAlign=al;x.direction='rtl';if(max)while(t.length>3&&x.measureText(t).width>max)t=t.slice(0,t.endsWith('…')?-2:-1).trimEnd()+'…';x.fillText(t,X,Y);};
+ let tn=0,tq=0,ty=0,tv=0,tc=0;for(const{i}of A){const n=N(i.n),k=calc(i,r);tn+=n;tq+=n*N(i.q);ty+=n*N(i.q)*N(i.p);tv+=n*N(i.v);if(k)tc+=k.one*k.q*n;}
+ for(let g=0;g<pages;g++){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#c8102e';x.fillRect(0,0,W,170);
+  txt('مشتريات الصين',W-M,72,44,800,'#fff');txt(D.day?dl(D.day):'كل الأيام',M,72,36,700,'#fff','left');
+  txt(A.length+' مادة · '+F(tn)+' كارتون · '+F(tq)+' قطعة · '+cbm(tv)+' متر',W-M,132,29,600,'#fff');txt(G(+ty.toFixed(2))+' يوان'+(wc?' · '+F(tc)+' دينار':''),M,132,29,700,'#fff','left');
+  for(let k=0;k<per&&g*per+k<A.length;k++){const{i,n}=A[g*per+k],q=calc(i,r),b=N(i.n),Y=196+k*376,R0=W-M-292;const p=await get(i.id).catch(()=>0);x.fillStyle='#f1f1f1';x.fillRect(W-M-264,Y,264,352);
+   if(p){try{const im=await img(p.f),z=Math.min(264/im.naturalWidth,352/im.naturalHeight),w=im.naturalWidth*z,h=im.naturalHeight*z;x.drawImage(im,W-M-264+(264-w)/2,Y+(352-h)/2,w,h);}catch(e){}}else txt('بدون صورة',W-M-132,Y+184,26,500,'#777','center');
+   const mx=R0-M;txt(name(i,n),R0,Y+38,36,800,'#141414','right',i.sh?mx*.56:mx);if(i.sh)txt('محل \u2068'+i.sh+'\u2069',M,Y+38,32,800,'#c8102e','left',mx*.4);
+   txt('سعر القطعة '+G(N(i.p))+' يوان',R0,Y+98,32,700);txt(b?G(b)+' كارتون × '+G(N(i.q))+' = '+F(b*N(i.q))+' قطعة':G(N(i.q))+' قطعة بالكارتون، عدد الكراتين ما مكتوب',R0,Y+150,32,700);
+   txt('حجم الكارتون '+G(N(i.v))+' متر'+(b?' · المجموع '+cbm(b*N(i.v))+' متر':''),R0,Y+200,28,500,'#555');if(b)txt('المبلغ '+G(+(b*N(i.q)*N(i.p)).toFixed(2))+' يوان',R0,Y+252,32,800);
+   if(wc&&q){txt('الكلفة: القطعة '+F(q.one)+' · الدرزن '+F(q.one*12)+' · الكارتون '+F(q.one*q.q)+' دينار',R0,Y+304,28,600,'#b00d27');if(b)txt('كلفة الكمية '+F(q.one*q.q*b)+' دينار',R0,Y+346,28,700,'#b00d27');}
+   x.fillStyle='#ddd';if(k<per-1)x.fillRect(M,Y+363,W-2*M,2);}
+  txt('صفحة '+(g+1)+' من '+pages,W/2,H-22,24,500,'#777','center');
+  const u=atob(c.toDataURL('image/jpeg',.84).split(',')[1]),y=new Uint8Array(u.length);for(let q=0;q<u.length;q++)y[q]=u.charCodeAt(q);js.push(y);$('pdf').textContent='صفحة '+(g+1)+' من '+pages;await new Promise(q=>setTimeout(q));}
+ return new File([mkpdf(js,W,H)],'china-'+(D.day||'all-'+dk(new Date()))+'.pdf',{type:'application/pdf'});};
+const share=async()=>{const f=file;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name!=='AbortError')toast('اضغط شارك الملف مرة ثانية');}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('نزل الملف');}};
+const list=r=>{const m=D.items.length;$('tabs').children[1].textContent=m?'المواد ('+m+')':'المواد';$('sw').hidden=m<5;$('sb').hidden=$('ln').hidden=!m;days();const A=sel();const s=$('s').value.trim().toLowerCase();
+ let tc=0,tn=0,ty=0,tv=0;for(const{i}of A){const c=calc(i,r),n=N(i.n);tn+=n;ty+=n*N(i.q)*N(i.p);tv+=n*N(i.v);if(c)tc+=c.one*c.q*n;}
+ $('tc').textContent=F(tc);$('tn').textContent=F(tn);$('ty').textContent=F(ty);const ct=N(D.set.cont);$('tv').textContent='الحجم '+cbm(tv)+' متر'+(ct&&!D.day?' من '+G(ct):'')+(ct&&tv>ct?'، أكثر من الحاوية':'');
+ $('list').innerHTML=!m?'<p class="no" style="margin-top:24px">بعد ما ثبّتت مادة. سعّر المادة واضغط "تثبيت المادة".</p>':A.reverse().filter(x=>!s||(name(x.i,x.n)+' '+(x.i.sh||'')).toLowerCase().includes(s)).map(({i,n})=>{const c=calc(i,r),k=N(i.n);
  return `<div class="m"><button class="im" data-z="${i.id}" aria-label="تكبير الصورة">${T[i.id]?`<img alt="" src="${T[i.id]}">`:'بدون صورة'}</button><div><h3>${esc(name(i,n))}</h3>${i.sh?`<span class="sh">محل <bdi>${esc(i.sh)}</bdi></span>`:''}<p>سعر القطعة <b>${G(N(i.p))} يوان</b></p><p>الكلفة <b class="c">${c?F(c.one):'—'}</b> دينار</p><p>${c?'الدرزن '+F(c.one*12)+' · الكارتون '+F(c.one*c.q):'اكتب سعر الصرف والنسب'}</p><p>${k?`<b>${G(k)} كارتون</b> × ${G(N(i.q))} = ${F(k*N(i.q))} قطعة`:'عدد الكراتين ما مكتوب · '+G(N(i.q))+' بالكارتون'}</p><p>حجم الكارتون ${G(N(i.v))}</p></div><div class="a"><button data-e="${i.id}">تعديل</button><button data-d="${i.id}">حذف</button></div></div>`;}).join('')||'<p class="no">ما لكيت مادة بهذا الاسم أو المحل.</p>';};
 const exs=()=>{$('exs').innerHTML=D.set.exp.map((e,k)=>`<div class="ex"><input data-x="${k}" data-y="0" aria-label="اسم المصروف" placeholder="اسم المصروف" value="${esc(e[0])}"><input data-x="${k}" data-y="1" aria-label="المبلغ" inputmode="decimal" placeholder="المبلغ" value="${esc(e[1])}"><button data-r="${k}" aria-label="حذف المصروف">×</button></div>`).join('');};
 const K1=['p','q','n','sh','nm'];
@@ -202,7 +237,7 @@ $('save').onclick=async()=>{const c=calc(D.cur);if(!c||!c.full){view('price');to
  if(!N(D.cur.n)){toast('اكتب عدد الكراتين');$('n').focus();return;}
  const b=$('save'),old=D.ed&&D.items.find(x=>x.id===D.ed),id=old?old.id:Date.now();b.disabled=true;
  if(pend){try{await put(id,pend);T[id]=pend.t;}catch(e){b.disabled=false;toast('الصورة ما انحفظت، مساحة التلفون قليلة');return;}}
- if(old)Object.assign(old,D.cur);else D.items.push(Object.assign({id},D.cur));b.disabled=false;reset();view('mats');toast(old?'انحفظ التعديل':'انضافت المادة');};
+ if(old)Object.assign(old,D.cur);else D.items.push(Object.assign({id,dy:dk(new Date())},D.cur));b.disabled=false;reset();view('mats');toast(old?'انحفظ التعديل':'انضافت المادة');};
 $('clr').onclick=()=>{reset();$('p').focus();};
 $('s').oninput=()=>list(R());
 $('zoom').onclick=()=>{$('zoom').hidden=true;$('zoom').textContent='';};
@@ -210,7 +245,10 @@ $('list').onclick=async e=>{const t=e.target.closest('button');if(!t)return;cons
  if(d.z&&T[d.z]){const p=await get(+d.z).catch(()=>0),i=new Image();i.alt='صورة المادة';i.src=p?p.f:T[d.z];$('zoom').replaceChildren(i);$('zoom').hidden=false;}
  if(d.e){const i=D.items.find(x=>x.id==d.e);D.cur={p:i.p,q:i.q,v:i.v,n:i.n,sh:i.sh,nm:i.nm};D.ed=i.id;pend=await get(i.id).catch(()=>0)||null;if(pend)put('cur',pend).catch(()=>{});else del('cur').catch(()=>{});showP();fill();draw();view('add');}
  if(d.d){const k=D.items.findIndex(x=>x.id==d.d),x=D.items.splice(k,1)[0];if(D.ed===x.id)D.ed=null;keep();draw();toast('انحذفت المادة','تراجع',()=>{D.items.splice(k,0,x);keep();draw();});}};
-$('copy').onclick=async()=>{const r=R(),t=D.items.map((i,k)=>{const c=calc(i,r);return name(i,k+1)+(i.sh?' · محل '+i.sh:'')+(N(i.n)?' · '+G(N(i.n))+' كارتون':'')+'\n'+G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة · '+G(N(i.v))+' CBM\nالقطعة '+(c?F(c.one):'—')+' · الدرزن '+(c?F(c.one*12):'—')+' · الكارتون '+(c?F(c.one*c.q):'—')+' دينار';}).join('\n\n');
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){D.day=b.dataset.k;file=null;keep();draw();}};
+$('wc').onchange=e=>{D.nc=!e.target.checked;file=null;keep();draw();};
+$('pdf').onclick=async()=>{const b=$('pdf');if(file)return share();b.disabled=true;b.textContent='لحظة…';try{file=await build();toast('الملف جاهز، اضغط شارك الملف');}catch(e){toast('ما انسوى الملف، جرّب مرة ثانية');}b.disabled=false;days();};
+$('copy').onclick=async()=>{const r=R(),t=sel().map(({i,n})=>{const c=calc(i,r);return name(i,n)+(i.sh?' · محل '+i.sh:'')+(N(i.n)?' · '+G(N(i.n))+' كارتون':'')+'\n'+G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة · '+G(N(i.v))+' CBM\nالقطعة '+(c?F(c.one):'—')+' · الدرزن '+(c?F(c.one*12):'—')+' · الكارتون '+(c?F(c.one*c.q):'—')+' دينار';}).join('\n\n');
  try{await navigator.clipboard.writeText(t);toast('انتسخت القائمة، الصقها بالواتساب أو الملاحظات');}catch(e){toast('ما انتسخت، جرّب مرة ثانية');}};
 // أرقام جاهزة تجي ويا الرابط بعد علامة #، وما تروح لأي سيرفر
 const load=t=>{const m=/(?:^|n=)((?:[\d.]+_){6}[iur][\d.]+(?:_[\d.]+){3})\s*$/.exec(String(t).trim());if(!m||D.set.code===m[1])return false;

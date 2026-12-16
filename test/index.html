@@ -168,10 +168,10 @@ const def={rmb:'',usd:'',cus:'',off:'',cusd:'',cont:'68',ship:'',su:'usd',eg:0,e
 let D={set:def,cur:{},items:[],ed:null};
 try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.set){D=Object.assign(D,x,{set:Object.assign({},def,x.set)});}}catch(e){}
 // المزامنة: كل مادة إلها t وقت آخر تعديل، و D.sn آخر نسخة انرفعت
-let app=false,LS={},LT='';D.sn=D.sn||{};
-const dat=i=>{const o={};for(const k of['p','q','v','n','sh','nm','st','dy','op','im'])if(i[k]!==undefined&&i[k]!=='')o[k]=i[k];return o;},js=i=>JSON.stringify(dat(i)),setd=()=>{const o=Object.assign({},D.set);delete o.t;return o;};
-const stamp=()=>{const ids=new Set();for(const i of D.items){ids.add(String(i.id));const g=js(i);if(LS[i.id]!==g){LS[i.id]=g;if(!app)i.t=Math.max(Date.now(),(i.t||0)+1);}}for(const k in LS)if(!ids.has(k))delete LS[k];const s=JSON.stringify(setd());if(s!==LT){if(!app)D.set.t=Date.now();LT=s;}};
-for(const i of D.items)if(i.t)LS[i.id]=js(i);LT=JSON.stringify(setd());if(LT!==JSON.stringify(def)&&!D.set.t)D.set.t=1;
+let app=false,LS={},LT='';D.sn=D.sn||{};D.gt=D.gt||{};D.hc=D.hc||D.set.code||'';const LA={};
+const dat=i=>{const o={};for(const k of['p','q','v','n','sh','nm','st','dy','op','im','no'])if(i[k]!==undefined&&i[k]!=='')o[k]=i[k];return o;},js=i=>JSON.stringify(dat(i)),setd=()=>{const o=Object.assign({},D.set);delete o.t;return o;};
+const stamp=()=>{const ids=new Set();for(const i of D.items){ids.add(String(i.id));const g=js(i);if(LS[i.id]!==g){LS[i.id]=g;if(!app)i.t=Math.max(Date.now(),(i.t||0)+1,(D.gt[i.id]||0)+1);}LA[i.id]=i.t||0;delete D.gt[i.id];}for(const k in LS)if(!ids.has(k)){delete LS[k];if(!app)D.gt[k]=Math.max(Date.now(),(LA[k]||0)+1);}const s=JSON.stringify(setd());if(s!==LT){if(!app)D.set.t=Date.now();LT=s;}};
+for(const i of D.items)if(i.t){LS[i.id]=js(i);LA[i.id]=i.t;}LT=JSON.stringify(setd());if(LT!==JSON.stringify(def)&&!D.set.t)D.set.t=1;
 const RO=()=>!!(D.me&&D.me.role==='view'),cr=i=>i.id>1e14?i.id/1000:i.id;
 let warned=false,sig='',file=null;
 const keep=()=>{stamp();const g=JSON.stringify([D.items,D.set]);if(g!==sig){sig=g;file=null;}if(D.tk&&!app)sch();try{localStorage.setItem(K,JSON.stringify(D));}catch(e){if(!warned){warned=true;toast('التلفون ما يحفظ هنا. انسخ القائمة قبل ما تسد');}}};
@@ -195,7 +195,7 @@ const draw=()=>{const r=R(),c=calc(D.cur,r),ok=c&&c.full;
  $('un').textContent=rates?'يعني اليوان الواحد = '+F(r.usd/r.rmb)+' دينار'+(N(D.set.usd)>20000?' (حسبت الرقم على 100 دولار)':''):'';
  for(const k of need)$(k).classList.toggle('need',blank(k));
  add(r,c);list(r);};
-const name=(i,n)=>i.nm||'مادة '+n,cbm=x=>G(+x.toFixed(3));
+const name=(i,n)=>i.nm||'مادة '+(i.no||n),cbm=x=>G(+x.toFixed(3));
 // الصور بقاعدة التلفون، مفتاحها رقم المادة، و cur للمادة اللي بعدها ما مثبتة
 let T={},P={},pend=null;
 const db=new Promise((ok,no)=>{try{const q=indexedDB.open('cn_price_t',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});db.catch(()=>{});
@@ -288,7 +288,8 @@ const commit=async w=>{const c=calc(D.cur);if(!c||!c.full){if(D.ed&&!N(D.cur.p))
  if(!w&&!N(D.cur.n)){toast('اكتب عدد الكراتين');$('n').focus();return;}
  const b=$('save'),old=D.ed&&D.items.find(x=>x.id===D.ed),ow0=old&&sts(old)==='w',id=old?old.id:Date.now()*1000+Math.floor(Math.random()*1000);b.disabled=true;
  if(pend){try{await put(id,pend);T[id]=pend.t;P[id]=pend.im||'';}catch(e){b.disabled=false;toast('الصورة ما انحفظت، مساحة التلفون قليلة');return;}}
- const st=w?'w':'y';if(old){if(N(old.p)!==N(D.cur.p))old.op=old.p;if(sts(old)==='w'&&!w)old.dy=dk(new Date());Object.assign(old,D.cur,{st});}else{D.items.push(Object.assign({id,dy:dk(new Date()),st},D.cur));D.shop=(D.cur.sh||'').trim();}b.disabled=false;const was=old&&ow0;reset();if(D.st&&D.st!==st)D.st='';file=null;keep();draw();view('mats');toast(w?'انحفظت غير مؤكدة':was?'تثبّت الشراء':old?'انحفظ التعديل':'تثبّت الشراء');};
+ const im=pend&&pend.im;
+ const st=w?'w':'y';if(old){if(N(old.p)!==N(D.cur.p))old.op=old.p;if(sts(old)==='w'&&!w)old.dy=dk(new Date());Object.assign(old,D.cur,{st});}else{D.items.push(Object.assign({id,dy:dk(new Date()),st,no:String(1+Math.max(D.items.length,...D.items.map(i=>+i.no||0)))},im?{im}:{},D.cur));D.shop=(D.cur.sh||'').trim();}b.disabled=false;const was=old&&ow0;reset();if(D.st&&D.st!==st)D.st='';file=null;keep();draw();view('mats');toast(w?'انحفظت غير مؤكدة':was?'تثبّت الشراء':old?'انحفظ التعديل':'تثبّت الشراء');};
 $('save').onclick=()=>commit(false);$('sv2').onclick=()=>commit(true);
 $('clr').onclick=()=>{reset();$('p').focus();};
 $('s').oninput=()=>list(R());
@@ -307,10 +308,10 @@ $('pdf').onclick=async()=>{const b=$('pdf');if(file)return share();if(!buy().len
 $('copy').onclick=async()=>{const r=R(),t=buy().map(({i,n})=>{const c=calc(i,r);return name(i,n)+(i.sh?' · محل '+i.sh:'')+(N(i.n)?' · '+G(N(i.n))+' كارتون':'')+'\n'+G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة · '+G(N(i.v))+' CBM\nالقطعة '+(c?F(c.one):'—')+' · الدرزن '+(c?F(c.one*12):'—')+' · الكارتون '+(c?F(c.one*c.q):'—')+' دينار';}).join('\n\n');
  try{await navigator.clipboard.writeText(t);toast('انتسخت القائمة، الصقها بالواتساب أو الملاحظات');}catch(e){toast('ما انتسخت، جرّب مرة ثانية');}};
 // أرقام جاهزة تجي ويا الرابط بعد علامة #، وما تروح لأي سيرفر
-const load=t=>{const m=/(?:^|n=)((?:[\d.]+_){6}[iur][\d.]+(?:_[\d.]+){3})\s*$/.exec(String(t).trim());if(!m||D.set.code===m[1])return false;
+const load=t=>{const m=/(?:^|n=)((?:[\d.]+_){6}[iur][\d.]+(?:_[\d.]+){3})\s*$/.exec(String(t).trim());if(!m||(D.hc===m[1]&&(D.tk||D.set.rmb)))return false;
  const a=m[1].split('_'),c=x=>G(N(x)),s=D.set;[s.rmb,s.usd,s.cusd,s.cus,s.off,s.cont]=a;s.su={i:'iqd',u:'usd',r:'rmb'}[a[6][0]];s.ship=c(a[6].slice(1));
- s.exp=[['التخليص الجمركي',c(a[7])],['النقل داخل العراق',c(a[8])],['عمال التفريغ',c(a[9])]];s.code=m[1];
- for(const k of['rmb','usd','cus','off','cusd','cont','ship'])$(k).value=s[k];exs();keep();draw();toast('تعبّت الأسعار والمصاريف');return true;};
+ s.exp=[['التخليص الجمركي',c(a[7])],['النقل داخل العراق',c(a[8])],['عمال التفريغ',c(a[9])]];D.hc=s.code=m[1];
+ for(const k of['rmb','usd','cus','off','cusd','cont','ship'])$(k).value=s[k];exs();keep();if(!D.tk){s.t=1;keep();}draw();toast('تعبّت الأسعار والمصاريف');return true;};
 $('code').oninput=e=>{if(load(e.target.value))e.target.value='';};
 addEventListener('hashchange',()=>load(location.hash));
 const rpc=async(fn,a,ms=20000)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify(a),signal:c.signal}),t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok){const e=new Error(j&&j.message||'خطأ '+r.status);e.srv=true;throw e;}return j;}finally{clearTimeout(k);}};
@@ -319,20 +320,20 @@ const left=()=>RO()?0:new Set([...dirty(),...upq()].map(i=>i.id)).size+gone().le
 let busy=false,again=false,net='',sc=0;
 const stat=()=>{const n=D.tk?left():0;$('st').textContent=!D.tk?'':busy&&n?'جاري الرفع…':net==='off'?(n?n+' تنتظر الإنترنت':'بدون إنترنت'):net==='err'?'ما انرفعت، نعيد المحاولة':n?n+' تنتظر الرفع':D.me.name+' · كلشي مرفوع';};
 const sch=(ms=1200)=>{clearTimeout(sc);sc=setTimeout(sync,ms);stat();};
-const clean=r=>{const o={id:+r.id,t:+r.t,by:typeof r.by==='string'?r.by:''},d=r.d||{};for(const k of['p','q','v','n','sh','nm','op'])if(d[k]!==undefined)o[k]=String(d[k]).slice(0,200);o.st=d.st==='w'?'w':'y';if(/^\d{4}-\d\d-\d\d$/.test(d.dy))o.dy=d.dy;if(/^[0-9a-f]{64}\.jpg$/.test(d.im))o.im=d.im;return o;};
-const wipe=async()=>{app=true;D.items=[];D.sn={};D.sq=0;D.st0=0;D.set=Object.assign({},def,{exp:def.exp.map(e=>[...e])});D.cur={};D.ed=null;D.shop='';T={};P={};pend=null;try{await tx('readwrite',o=>o.clear());}catch(e){}showP();fill();exs();sett();keep();app=false;};
+const clean=r=>{const o={id:+r.id,t:+r.t,by:typeof r.by==='string'?r.by:''},d=r.d||{};for(const k of['p','q','v','n','sh','nm','op','no'])if(d[k]!==undefined)o[k]=String(d[k]).slice(0,200);o.st=d.st==='w'?'w':'y';if(/^\d{4}-\d\d-\d\d$/.test(d.dy))o.dy=d.dy;if(/^[0-9a-f]{64}\.jpg$/.test(d.im))o.im=d.im;return o;};
+const wipe=async()=>{app=true;D.items=[];D.sn={};D.gt={};D.sq=0;D.st0=0;D.set=Object.assign({},def,{exp:def.exp.map(e=>[...e])});D.cur={};D.ed=null;D.shop='';T={};P={};pend=null;try{await tx('readwrite',o=>o.clear());}catch(e){}showP();fill();exs();sett();keep();app=false;};
 const sett=()=>{for(const k of['rmb','usd','cus','off','cusd','cont','ship'])$(k).value=D.set[k]||'';};
 const pull=async()=>{for(;;){const j=await rpc('cn_pull',{p_token:D.tk,p_seq:D.sq||0});if(j.me.role!==D.me.role){D.me=j.me;await wipe();mode();continue;}D.me=j.me;app=true;
- for(const r of j.items){const k=D.items.findIndex(i=>i.id===+r.id),l=D.items[k];D.sq=Math.max(D.sq||0,+r.seq);if(l&&D.sn[l.id]!==js(l)&&l.t>+r.t)continue;if(r.x){if(l)D.items.splice(k,1);delete D.sn[r.id];delete T[r.id];delete P[r.id];del(+r.id).catch(()=>{});continue;}const o=clean(r);if(!l&&D.sn[o.id]&&!RO())continue;if(l)D.items[k]=o;else D.items.push(o);D.sn[o.id]=js(o);}
+ for(const r of j.items){const k=D.items.findIndex(i=>i.id===+r.id),l=D.items[k];D.sq=Math.max(D.sq||0,+r.seq);if(l&&D.sn[l.id]!==js(l)&&l.t>+r.t)continue;if(r.x){delete D.sn[r.id];if(l){D.items.splice(k,1);delete T[r.id];delete P[r.id];del(+r.id).catch(()=>{});}continue;}const o=clean(r);if(!l&&D.sn[o.id]&&!RO())continue;if(l){for(const q in l)delete l[q];Object.assign(l,o);}else D.items.push(o);D.sn[o.id]=js(o);}
  D.items.sort((a,b)=>cr(a)-cr(b));
  if(j.set&&+j.set.t>(D.set.t||0)){const a=document.activeElement;if(!a||!$('v2').contains(a)){D.set=Object.assign({},def,j.set.d,{t:+j.set.t});D.st0=D.set.t;exs();sett();}}
  keep();app=false;if(j.items.length<300)break;}};
-const push=async()=>{for(;;){const a=dirty().slice(0,50).map(i=>({id:i.id,d:dat(i),t:i.t})),g=a.length<50?gone().slice(0,50).map(k=>({id:+k,x:true,t:Date.now()})):[],st=(D.set.t||0)>(D.st0||0)?D.set.t:0;if(!a.length&&!g.length&&!st)break;
- const j=await rpc('cn_push',{p_token:D.tk,p_items:[...a,...g],p_set:st?setd():null,p_set_t:st||null}),ok=new Set(j.ok.map(Number));for(const x of a)if(ok.has(x.id))D.sn[x.id]=JSON.stringify(x.d);for(const x of g)delete D.sn[x.id];if(st)D.st0=st;app=true;keep();app=false;if(a.some(x=>!ok.has(x.id)))break;}};
-const photosUp=async()=>{for(const i of upq()){const o=await get(i.id);if(!o||!o.f){delete P[i.id];continue;}const b=await(await fetch(o.f)).blob(),n=await rpc('cn_new_upload',{p_token:D.tk}),c=new AbortController(),k=setTimeout(()=>c.abort(),90000);let r;try{r=await fetch(API+'/storage/v1/object/china/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:b,signal:c.signal});}finally{clearTimeout(k);}if(!r.ok)throw new Error('رفع الصورة');
+const push=async()=>{for(;;){const a=dirty().slice(0,50).map(i=>({id:i.id,d:dat(i),t:i.t})),g=a.length<50?gone().slice(0,50).map(k=>({id:+k,x:true,t:D.gt[k]||Date.now()})):[],st=(D.set.t||0)>(D.st0||0)?D.set.t:0;if(!a.length&&!g.length&&!st)break;
+ const j=await rpc('cn_push',{p_token:D.tk,p_items:[...a,...g],p_set:st?setd():null,p_set_t:st||null}),ok=new Set(j.ok.map(Number));for(const x of a)if(ok.has(x.id))D.sn[x.id]=JSON.stringify(x.d);for(const x of g){delete D.sn[x.id];delete D.gt[x.id];if(!ok.has(x.id))D.sq=0;}if(st)D.st0=st;app=true;keep();app=false;if(a.some(x=>!ok.has(x.id)))break;}};
+const photosUp=async()=>{for(const i of upq()){if(again)return;const o=await get(i.id);if(!o||!o.f){delete P[i.id];continue;}const b=await(await fetch(o.f)).blob(),n=await rpc('cn_new_upload',{p_token:D.tk}),c=new AbortController(),k=setTimeout(()=>c.abort(),90000);let r;try{r=await fetch(API+'/storage/v1/object/china/'+n,{method:'POST',headers:{apikey:KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:b,signal:c.signal});}finally{clearTimeout(k);}if(!r.ok)throw new Error('رفع الصورة');
  const z=await get(i.id),l=D.items.find(x=>x.id===i.id);if(!l||!z||z.f!==o.f)continue;z.im=n;await put(i.id,z);P[i.id]=n;l.im=n;keep();await push();stat();}};
-const photosDown=async()=>{for(const i of [...D.items].reverse()){if(!i.im||P[i.id]===''||P[i.id]===i.im)continue;const r=await fetch(API+'/storage/v1/object/public/china/'+i.im);if(!r.ok)continue;const f=await r.blob(),u=await new Promise((ok,no)=>{const z=new FileReader();z.onload=()=>ok(z.result);z.onerror=no;z.readAsDataURL(f);}),m=await img(u),o={f:u,t:shrink(m,320,.72),im:i.im};if(P[i.id]==='')continue;await put(i.id,o);T[i.id]=o.t;P[i.id]=i.im;list(R());}};
-const sync=async()=>{if(!D.tk)return;if(busy){again=true;return;}busy=true;stat();try{await boot;if(!RO()){await push();await photosUp();}const a=JSON.stringify(D.items.map(js));await pull();if(a!==JSON.stringify(D.items.map(js))||!$('v2').hidden)draw();else list(R());net='';await photosDown();}
+const photosDown=async()=>{for(const i of [...D.items].reverse()){if(again)return;if(!i.im||P[i.id]===''||P[i.id]===i.im)continue;const c=new AbortController(),k=setTimeout(()=>c.abort(),60000);let f;try{const r=await fetch(API+'/storage/v1/object/public/china/'+i.im,{signal:c.signal});if(!r.ok)continue;f=await r.blob();}finally{clearTimeout(k);}const u=await new Promise((ok,no)=>{const z=new FileReader();z.onload=()=>ok(z.result);z.onerror=no;z.readAsDataURL(f);}),m=await img(u),o={f:u,t:shrink(m,320,.72),im:i.im};if(P[i.id]==='')continue;await put(i.id,o);T[i.id]=o.t;P[i.id]=i.im;const g=document.querySelector(`[data-z="${i.id}"]`);if(g){const z=new Image();z.alt='';z.src=o.t;g.replaceChildren(z);}}};
+const sync=async()=>{if(!D.tk)return;if(busy){again=true;return;}busy=true;stat();try{await boot;if(!RO())await push();const a=JSON.stringify([D.items,D.set]);await pull();if(a!==JSON.stringify([D.items,D.set]))draw();net='';stat();if(!RO())await photosUp();await photosDown();}
  catch(e){app=false;if(/SESSION/.test(e.message)){if(RO()||!left())await wipe();D.tk='';localStorage.setItem(K,JSON.stringify(D));mode();$('le').textContent='انتهى الدخول، ادخل مرة ثانية';}else{net=e.srv?'err':'off';}}
  busy=false;if(again){again=false;sch(300);}stat();};
 const mode=()=>{document.body.classList.toggle('ro',RO());$('lg').hidden=!!D.tk;if(D.me&&!D.tk)$('ln1').value=D.me.name;if(D.tk)view(RO()?'mats':D.vw||'price');draw();stat();};

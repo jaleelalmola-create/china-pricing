@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تسعير الصين</title>
+<meta name="claude:search" content="حاسبة كلفة البضاعة المستوردة من الصين. تكتب سعر القطعة باليوان وعدد القطع وحجم الكارتون، ويطلع سعر القطعة والدرزن والكارتون بالدينار العراقي مع الجمرك ونسبة المكتب ومصاريف الحاوية. Landed cost calculator, RMB to IQD, CBM, in Arabic, white and red.">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تسعير الصين">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f3f3f3);--mut:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f3f3f3,#1d1d1d);--red:#c8102e;--redt:light-dark(#b00d27,#ff7d8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;overflow-x:clip}
+main,.in{max-width:560px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 0 14px}
+header h1{font-size:17px;margin:0;font-weight:700}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd button{height:44px;padding:0 14px;border:1.5px solid #fff;background:none;color:#fff;border-radius:8px;font-weight:700}
+.big{font-size:clamp(44px,15vw,64px);font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.big small,.two small{font-size:15px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;padding-top:8px;border-top:1.5px solid rgba(255,255,255,.5)}
+.two b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.lb{font-size:15px;font-weight:600}
+.msg{font-size:15px;font-weight:700;margin-top:8px}
+</style>
+<header><div class="in">
+ <div class="hd"><h1 id="ttl">تسعير الصين</h1><button id="go">الأسعار والمصاريف</button></div>
+ <div id="res"><div class="lb">كلفة القطعة</div><div class="big"><span id="r1">—</span> <small>دينار</small></div>
+ <div class="two"><div><span class="lb">الدرزن</span><b id="r12">—</b></div><div><span class="lb">الكارتون</span><b id="rc">—</b></div></div>
+ <div class="msg" id="msg" role="status" hidden></div></div>
+ <div id="res2" hidden><div class="lb">كلفة المتر المكعب</div><div class="big"><span id="rm">—</span> <small>دينار</small></div></div>
+</div></header>
+<style>
+.f{display:block;margin-top:14px;font-weight:700}
+.f small{font-weight:500;color:var(--mut);font-size:14px}
+.f input{display:block;width:100%;height:56px;margin-top:5px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:24px;font-weight:700;text-align:right}
+.f input:focus{border-color:var(--red);outline:2px solid var(--red)}
+.f input.need{border-color:var(--red);background:light-dark(#fff0f2,#3a1219)}
+#nm{font-size:17px;font-weight:600;height:50px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;height:54px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px;margin-top:16px}
+.btn.l{background:var(--soft);color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row span{color:var(--mut)}.row b{white-space:nowrap}
+h2{font-size:20px;margin:30px 0 4px}
+.no{color:var(--mut);font-size:15px;margin:4px 0}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}
+.it .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.it .t b{overflow-wrap:anywhere}.it .t strong{font-size:21px;color:var(--redt);white-space:nowrap}
+.it p{margin:2px 0;font-size:14.5px;color:var(--mut)}
+.it button,.ex button{height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--soft);font-weight:700;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.seg button{height:46px;border:1.5px solid var(--line);border-radius:10px;background:none;font-weight:700}.seg .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ex{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:10px}
+.ex input{height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 11px;font-size:17px;font-weight:600;width:100%;text-align:right}.ex button{padding:0;height:50px;font-size:20px}
+#toast{position:fixed;inset-inline:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;z-index:9}
+#toast button{border:0;background:none;text-decoration:underline;font-weight:800;min-height:32px}
+main{padding-bottom:90px}
+</style>
+<main id="v1">
+ <label class="f">سعر القطعة <small>باليوان</small><input id="p" inputmode="decimal" autocomplete="off"></label>
+ <div class="g"><label class="f">العدد <small>بالكارتون</small><input id="q" inputmode="decimal" autocomplete="off"></label>
+ <label class="f">حجم الكارتون <small>CBM</small><input id="v" inputmode="decimal" autocomplete="off"></label></div>
+ <label class="f">اسم المادة <small>اختياري</small><input id="nm" autocomplete="off"></label>
+ <button class="btn" id="save">احفظ المادة</button>
+ <button class="btn l" id="clr">مادة جديدة</button>
+ <section id="bd" hidden><h2>من وين طلع السعر</h2><div id="br"></div></section>
+ <section id="ls" hidden><h2>المواد المحفوظة</h2><p class="no">تنحسب بالأسعار والمصاريف الحالية. إذا غيّرتها تتغير كلها.</p>
+ <label class="f" id="sw"><small>بحث</small><input id="s" autocomplete="off" style="height:48px;font-size:17px"></label>
+ <div id="list"></div><button class="btn l" id="copy">نسخ القائمة</button></section>
+</main>
+<main id="v2" hidden>
+ <h2>سعر الصرف</h2>
+ <div class="g"><label class="f">الدولار <small>كم يوان</small><input id="rmb" inputmode="decimal" autocomplete="off"></label>
+ <label class="f">الدولار <small>السوق، كم دينار</small><input id="usd" inputmode="decimal" autocomplete="off"></label></div>
+ <p class="no" id="un"></p>
+ <label class="f">دولار الجمرك <small>سعر البنك المركزي، كم دينار</small><input id="cusd" inputmode="decimal" autocomplete="off"></label>
+ <h2>النسب</h2>
+ <div class="g"><label class="f">الجمرك <small>٪</small><input id="cus" inputmode="decimal" autocomplete="off"></label>
+ <label class="f">المكتب <small>٪</small><input id="off" inputmode="decimal" autocomplete="off"></label></div>
+ <h2>الشحن</h2>
+ <div class="seg" id="su" role="group" aria-label="عملة الشحن"><button data-u="iqd">دينار</button><button data-u="usd">دولار</button><button data-u="rmb">يوان</button></div>
+ <label class="f">مبلغ الشحن<input id="ship" inputmode="decimal" autocomplete="off"></label>
+ <div id="shr"></div>
+ <h2>باقي المصاريف بالدينار</h2>
+ <div id="exs"></div>
+ <button class="btn l" id="addx">أضف مصروف</button>
+ <label class="f">حجم الحاوية <small>متر مكعب</small><input id="cont" inputmode="decimal" autocomplete="off"></label>
+ <div class="row" style="margin-top:12px"><span>المجموع ويا الشحن وجمركه</span><b id="sum"></b></div>
+ <button class="btn" id="back">رجوع للتسعير</button>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),K='cn_price_v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const def={rmb:'',usd:'',cus:'',off:'',cusd:'',cont:'68',ship:'',su:'usd',eg:0,exp:[['التخليص الجمركي',''],['النقل داخل العراق',''],['عمال التفريغ','']]};
+let D={set:def,cur:{},items:[],ed:null};
+try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.set){D=Object.assign(D,x,{set:Object.assign({},def,x.set)});}}catch(e){}
+let warned=false;
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(D));}catch(e){if(!warned){warned=true;toast('التلفون ما يحفظ هنا. انسخ القائمة قبل ما تسد');}}};
+// يقبل الأرقام العربية، والفارزة للآلاف أو للكسر
+const N=t=>{let s=String(t??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.').replace(/[\s‎‏]/g,'');
+ s=/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)?s.replace(/,/g,''):s.replace(',','.');return /^\d*\.?\d*$/.test(s)&&/\d/.test(s)?+s:0;};
+const F=n=>Math.round(n).toLocaleString('en-US'),G=n=>(+n.toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4});
+const per1=t=>{const n=N(t);return n>20000?n/100:n;}; // 150,000 لكل 100 دولار
+const R=()=>{const s=D.set,c=N(s.cont),rmb=N(s.rmb),usd=per1(s.usd),cus=N(s.cus),cusd=per1(s.cusd)||usd,a=N(s.ship),sd=s.su==='usd'?a:s.su==='rmb'?(rmb?a/rmb:0):usd?a/usd:0,ship=sd*usd,sc=sd*cusd*cus/100,sum=ship+sc+s.exp.reduce((a,e)=>a+N(e[1]),0);return{rmb,usd,cus,off:N(s.off),cusd,sd,ship,sc,sum,m:c&&usd&&rmb?sum/c:0};};
+const need=['rmb','usd','cusd','cus','off'],blank=k=>!/[\d٠-٩۰-۹]/.test(D.set[k])||(k!=='cus'&&k!=='off'&&!N(D.set[k])),miss=()=>need.some(blank);
+const calc=(i,r=R())=>{const p=N(i.p),q=N(i.q),v=N(i.v);if(!p||miss())return null;
+ const d=p/r.rmb,base=d*r.usd,cus=d*r.cus/100*r.cusd,off=base*r.off/100,fr=q&&v?v/q*r.m:0,one=base+cus+off+fr;return{d,base,cus,off,fr,one,q,full:!!(q&&v&&r.m)};};
+let tt;const toast=(m,act,fn)=>{const t=$('toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();t.hidden=true;};t.append(b);}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?7000:2600);};
+const draw=()=>{const r=R(),c=calc(D.cur,r),ok=c&&c.full;
+ $('r1').textContent=ok?F(c.one):'—';$('r12').textContent=ok?F(c.one*12):'—';$('rc').textContent=ok?F(c.one*c.q):'—';
+ const rates=r.rmb&&r.usd,m=miss()?'أول شي اكتب سعر الصرف والنسب من زر الأسعار والمصاريف':!r.m?'اكتب مصاريف الحاوية وحجمها':N(D.cur.p)&&!N(D.cur.q)?'اكتب العدد بالكارتون':N(D.cur.p)&&!N(D.cur.v)?'اكتب حجم الكارتون':!r.ship&&N(D.cur.p)?'انتبه: مبلغ الشحن فارغ':N(D.cur.v)>5?'انتبه: حجم الكارتون كبير، تأكد من الفارزة':'';
+ $('msg').textContent=m;$('msg').hidden=!m;
+ $('bd').hidden=!ok;if(ok)$('br').innerHTML=[['سعر القطعة '+G(N(D.cur.p))+' يوان = '+c.d.toFixed(3)+' دولار',c.base],['الجمرك '+G(r.cus)+'٪ على دولار '+G(r.cusd),c.cus],['المكتب '+G(r.off)+'٪ على دولار '+G(r.usd),c.off],['حصة القطعة من مصاريف الحاوية',c.fr],['كلفة القطعة',c.one]].map(x=>`<div class="row"><span>${x[0]}</span><b>${F(x[1])}</b></div>`).join('');
+ $('shr').innerHTML=r.ship?`<div class="row"><span>الشحن ${G(+r.sd.toFixed(2))} دولار</span><b>${F(r.ship)}</b></div><div class="row"><span>جمرك الشحن ${G(r.cus)}٪ على دولار ${G(r.cusd)}</span><b>${F(r.sc)}</b></div>`:'';for(const b of $('su').children){b.classList.toggle('on',b.dataset.u===D.set.su);b.setAttribute('aria-pressed',b.dataset.u===D.set.su);}
+ $('rm').textContent=r.m?F(r.m):'—';$('sum').textContent=F(r.sum);
+ $('un').textContent=rates?'يعني اليوان الواحد = '+F(r.usd/r.rmb)+' دينار'+(N(D.set.usd)>20000?' (حسبت الرقم على 100 دولار)':''):'';
+ for(const k of need)$(k).classList.toggle('need',blank(k));
+ $('save').textContent=D.ed?'احفظ التعديل':'احفظ المادة';list(r);};
+const name=(i,n)=>i.nm||'مادة '+n;
+const list=r=>{$('ls').hidden=!D.items.length;$('sw').hidden=D.items.length<6;const s=$('s').value.trim().toLowerCase();
+ $('list').innerHTML=D.items.map((i,k)=>({i,n:k+1})).reverse().filter(x=>!s||name(x.i,x.n).toLowerCase().includes(s)).map(({i,n})=>{const c=calc(i,r);
+ return `<div class="it"><div class="t"><b>${esc(name(i,n))}</b><strong>${c?F(c.one):'—'}</strong></div><p>${c?'الدرزن '+F(c.one*12)+' · الكارتون '+F(c.one*c.q):'اكتب سعر الصرف والنسب'}</p><p>${G(N(i.p))} يوان · ${G(N(i.q))} قطعة · ${G(N(i.v))} CBM</p><button data-e="${i.id}">تعديل</button> <button data-d="${i.id}">حذف</button></div>`;}).join('')||'<p class="no">ما لكيت مادة بهذا الاسم.</p>';};
+const exs=()=>{$('exs').innerHTML=D.set.exp.map((e,k)=>`<div class="ex"><input data-x="${k}" data-y="0" aria-label="اسم المصروف" placeholder="اسم المصروف" value="${esc(e[0])}"><input data-x="${k}" data-y="1" aria-label="المبلغ" inputmode="decimal" placeholder="المبلغ" value="${esc(e[1])}"><button data-r="${k}" aria-label="حذف المصروف">×</button></div>`).join('');};
+const fill=()=>{for(const k of['p','q','v','nm'])$(k).value=D.cur[k]||'';};
+const reset=()=>{D.cur={};D.ed=null;fill();keep();draw();};
+const view=s=>{$('v1').hidden=$('res').hidden=s;$('v2').hidden=$('res2').hidden=!s;$('go').textContent=s?'رجوع للتسعير':'الأسعار والمصاريف';$('ttl').textContent=s?'الأسعار والمصاريف':'تسعير الصين';scrollTo(0,0);};
+for(const k of['p','q','v','nm'])$(k).oninput=e=>{D.cur[k]=e.target.value;keep();draw();};
+$('su').onclick=e=>{if(e.target.dataset.u){D.set.su=e.target.dataset.u;keep();draw();}};
+$('ship').onblur=e=>{const n=N(e.target.value);if(n){e.target.value=D.set.ship=G(n);keep();}};
+for(const k of['rmb','usd','cus','off','cusd','cont','ship']){$(k).value=D.set[k];$(k).oninput=e=>{D.set[k]=e.target.value;if(k==='ship')D.set.eg=0;keep();draw();};}
+$('exs').oninput=e=>{const d=e.target.dataset;D.set.exp[d.x][d.y]=e.target.value;D.set.eg=0;keep();draw();};
+$('exs').onfocusout=e=>{const d=e.target.dataset;if(d.y!=='1')return;const n=N(e.target.value);if(n){e.target.value=D.set.exp[d.x][1]=G(n);keep();}};
+$('exs').onclick=e=>{const k=e.target.dataset.r;if(k===undefined)return;const x=D.set.exp.splice(k,1)[0];D.set.eg=0;exs();keep();draw();toast('انحذف المصروف','تراجع',()=>{D.set.exp.splice(k,0,x);exs();keep();draw();});};
+$('addx').onclick=()=>{D.set.exp.push(['','']);exs();keep();$('exs').lastElementChild.firstElementChild.focus();};
+$('go').onclick=()=>view($('v2').hidden);$('back').onclick=()=>view(false);
+$('save').onclick=()=>{const c=calc(D.cur);if(!c||!c.full){toast($('msg').textContent||'اكتب سعر القطعة والعدد والحجم');return;}
+ if(D.ed){const i=D.items.find(x=>x.id===D.ed);if(i)Object.assign(i,D.cur);}else D.items.push(Object.assign({id:Date.now()},D.cur));reset();toast('انحفظت المادة');$('p').focus();};
+$('clr').onclick=()=>{reset();$('p').focus();};
+$('s').oninput=()=>list(R());
+$('list').onclick=e=>{const d=e.target.dataset;if(d.e){const i=D.items.find(x=>x.id==d.e);D.cur={p:i.p,q:i.q,v:i.v,nm:i.nm};D.ed=i.id;fill();keep();draw();scrollTo(0,0);}
+ if(d.d){const k=D.items.findIndex(x=>x.id==d.d),x=D.items.splice(k,1)[0];if(D.ed===x.id)D.ed=null;keep();draw();toast('انحذفت المادة','تراجع',()=>{D.items.splice(k,0,x);keep();draw();});}};
+$('copy').onclick=async()=>{const r=R(),t=D.items.map((i,k)=>{const c=calc(i,r);return name(i,k+1)+'\n'+G(N(i.p))+' يوان · '+G(N(i.q))+' قطعة · '+G(N(i.v))+' CBM\nالقطعة '+(c?F(c.one):'—')+' · الدرزن '+(c?F(c.one*12):'—')+' · الكارتون '+(c?F(c.one*c.q):'—')+' دينار';}).join('\n\n');
+ try{await navigator.clipboard.writeText(t);toast('انتسخت القائمة، الصقها بالواتساب أو الملاحظات');}catch(e){toast('ما انتسخت، جرّب مرة ثانية');}};
+fill();exs();draw();
+try{if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+}
+</script>
+</body>
+</html>

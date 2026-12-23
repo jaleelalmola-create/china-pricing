@@ -353,5 +353,14 @@ mode();if(D.tk)sch(0);
 try{if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){const had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});if(had)navigator.serviceWorker.oncontrollerchange=()=>toast('نزل تحديث جديد','افتحه',()=>location.reload());}}catch(e){}
 }
 </script>
+<script>
+/* tapping a number box selects its value so typing replaces it */
+(function(){
+function ok(el){if(!el||el.tagName!=='INPUT')return false;var ty=(el.type||'text').toLowerCase();if(ty!=='text'&&ty!=='number'&&ty!=='tel')return false;var im=el.getAttribute('inputmode');return im==='decimal'||im==='numeric';}
+function sel(el){try{var n=(el.value||'').length;if(!n)return;el.select();if(el.setSelectionRange)el.setSelectionRange(0,n);}catch(e){}}
+document.addEventListener('focusin',function(e){var el=e.target;if(!ok(el))return;el._fresh=true;sel(el);setTimeout(function(){if(document.activeElement===el)sel(el);},30);},true);
+document.addEventListener('click',function(e){var el=e.target;if(!ok(el)||!el._fresh)return;el._fresh=false;sel(el);},true);
+})();
+</script>
 </body>
 </html>
